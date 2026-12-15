@@ -23,10 +23,54 @@ nav svg{display:block;margin:0 auto 4px}
 nav [aria-current=page]{background:#e4eedf;font-weight:700}
 main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 input{max-width:100%}label{max-width:100%;flex-wrap:wrap;margin:6px 3px}
-</style><main><header>MINHA MELHOR VERSÃO</header><h1>Evolua no seu ritmo.</h1><div id="app"></div></main><nav><button onclick="show('Hoje')">Hoje</button><button onclick="show('Treinos')">Treinos</button><button onclick="show('Evolução')">Evolução</button><button onclick="show('Perfil')">Perfil</button></nav><script>
+
+body{background:#fcf8f1;color:#092e19;font-family:system-ui,sans-serif}
+main{padding:24px 16px calc(116px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:9px;color:inherit;letter-spacing:-.4px;font-size:15px;font-weight:900;line-height:1}
+header button{margin-left:auto;background:none;border:0}
+h1,h2{font:800 24px/1.13 system-ui;letter-spacing:-.04em}
+h1{font-size:clamp(26px,8vw,40px);margin:24px 0;overflow-wrap:anywhere}
+button{font-weight:650}
+article,nav{box-shadow:0 5px 20px #4029000a;border:1px solid #eee8dd}
+.calendar{border:none;background:none;box-shadow:none;padding:0;margin:0 0 20px}
+.week{gap:6px}
+.week button{padding:0;border:none;background:none;font-weight:500;font-size:14px}
+.week b{background:#f0ebe2;border-radius:12px;height:48px;display:grid;place-content:center;margin-top:8px;font-size:18px}
+.week span{font-size:12px}
+.week .done b{background:#123b20;color:white}
+.week .chosen b,.row .active{background:#def978;color:#092e19}
+.summary{margin-top:20px;font-size:18px}
+.summary i{display:inline-block;background:#e5dac9;border-radius:50%;width:14px;height:14px;margin-left:7px}
+.summary i.on{background:#618d04}
+.hero{background:linear-gradient(90deg,#06341e 0%,#06341e 38%,transparent 66%),url(atleta.webp) right top/auto 100% no-repeat,#06341e;padding:20px;border:0;border-radius:24px}
+.hero h2{font-size:clamp(34px,10vw,47px);margin-top:10px}
+.hero h3{margin:4px 0;font-size:clamp(17px,5vw,24px);max-width:61%;line-height:1.1}
+.hero p{font-size:clamp(12px,3.6vw,17px)}
+.stats{display:flex;align-items:center;gap:12px;margin:26px 0;font-size:16px;font-weight:650}
+.ring{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:conic-gradient(#d8ff36 var(--pct),#668067 0)}
+.ring b{display:grid;place-items:center;border-radius:50%;background:#06341e;width:65px;height:65px;font-size:22px}
+.hero button,article>button{width:100%;background:#d7fc44;color:#092e19;border:none;border-radius:15px;padding:15px;font-size:19px;font-weight:800}
+nav{margin:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:min(96%,620px);border-radius:22px;padding:6px;box-shadow:0 4px 20px #40290017}
+nav [aria-current=page]{background:none;text-decoration:underline 3px;text-underline-offset:6px}
+#rest{scroll-margin-top:12px}
+#clock{float:right;margin:0;font-weight:800;font-size:24px}
+.row{margin-top:16px;gap:5px}
+.row button{flex:1;padding:10px 4px;font-size:14px}
+.sets{display:flex;gap:5px}
+.sets label{flex:1;justify-content:center;background:#f5f2ea;padding:9px 0;border-radius:12px;font-size:14px;margin:6px 0}
+.sets label:has(:checked){background:#def978}
+article small{font-weight:700;letter-spacing:1px}
+input[type=file]{padding:6px;font-size:13px}
+@media(max-width:365px){main{padding-inline:10px}.hero{padding:14px;background-size:100% 100%,60% auto,auto}.ring{width:62px;height:62px}.ring b{width:52px;height:52px;font-size:17px}.stats{font-size:14px;gap:6px}.sets label{font-size:12px}.week{gap:3px}}
+.week button.chosen,.week button.done{background:none;color:inherit}.week span:empty{display:none}
+#app>label{display:flex;justify-content:space-between;margin:16px 0}
+</style><main><header><svg width="46" height="38" viewBox="0 0 46 38"><path fill="#133e19" d="M0 35L7 3L23 17L45 1L39 35H29L33 19L22 28L13 20L10 35Z"/><path fill="#709810" d="M0 35L7 3L13 20L10 35Z"/></svg><span>MINHA MELHOR<br>VERSÃO</span><button aria-label="Resumo de hoje" onclick="summaryToday()"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17Q6 14 6 9A6 6 0 0 1 18 9Q18 14 20 17Z M10 20Q12 23 14 20M12 3V1"/></svg></button></header><h1>Evolua no seu ritmo.</h1><div id="app"></div></main><nav><button onclick="show('Hoje')">Hoje</button><button onclick="show('Treinos')">Treinos</button><button onclick="show('Evolução')">Evolução</button><button onclick="show('Perfil')">Perfil</button></nav><script>
 const plans={A:[['Supino no chão',12,'Deitado, empurre os halteres acima do peito.'],['Elevação lateral',15,'Eleve os braços até a altura dos ombros.'],['Flexão',15,'Mantenha tronco alinhado.'],['Prancha','45 s','Mantenha abdômen firme.'],['Desenvolvimento',12,'Empurre os halteres acima da cabeça.'],['Tríceps francês',12,'Flexione os cotovelos atrás da cabeça.']],B:[['Remada unilateral','12 por lado','Puxe o halter em direção ao quadril.'],['Rosca direta',12,'Mantenha cotovelos junto ao tronco.'],['Crucifixo inverso',15,'Incline o tronco e abra os braços.'],['Elevação de pernas',15,'Controle a descida sem arquear a lombar.'],['Remada curvada',12,'Incline o tronco e puxe os halteres.'],['Rosca martelo',12,'Palmas voltadas uma para a outra.']],C:[['Agachamento goblet',15,'Segure o halter junto ao peito.'],['Stiff',12,'Leve o quadril para trás com coluna neutra.'],['Panturrilha',20,'Eleve os calcanhares lentamente.'],['Agachamento búlgaro','10 por perna','Apoie o pé traseiro em suporte firme.'],['Ponte de glúteos',15,'Eleve o quadril sem arquear a lombar.'],['Afundo reverso','10 por perna','Dê um passo para trás e flexione os joelhos.']]};const names={A:'Peito, ombros e tríceps',B:'Costas e bíceps',C:'Pernas e glúteos'};const key='mmv-v1';let s;try{s=JSON.parse(localStorage.getItem(key))||{}}catch{s={}};s.logs??={};s.measures??=[];s.start??='2026-12-14';const save=()=>localStorage.setItem(key,JSON.stringify(s));const day=()=>{let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};let date=day(),tab='Hoje',selected='A',timer;function scheduled(when=date){let d=new Date(when+'T12:00:00'),a=new Date(s.start+'T12:00:00'),n=0;if(d<a||[0,6].includes(d.getDay()))return null;while(a<d){if(![0,6].includes(a.getDay()))n++;a.setDate(a.getDate()+1)}return 'ABC'[n%3]}function show(t){if(t==='Hoje')date=day();tab=t;render();window.scrollTo(0,0)}function log(p){return s.logs[date+'-'+p]??={checks:{},loads:{}}}function toggle(p,i,r,v){log(p).checks[i+'-'+r]=v;save();render()}function load(p,i,v){log(p).loads[i]=v;save()}
 function exerciseImage(p,i){return 'exercicios/'+p+(i+1)+'.webp'}
-function workout(p){let l=log(p),n=Object.values(l.checks).filter(Boolean).length;return '<article class="hero"><h2>Treino '+p+'</h2><p>'+names[p]+'</p><progress max="18" value="'+n+'"></progress><p>'+n+'/18 séries • 3 rodadas</p></article><article><b>Descanso</b><p id="clock">00:00</p><div class="row">'+[30,60,120,180].map(x=>'<button onclick="count('+x+')">'+x+' s</button>').join('')+'<button onclick="clearInterval(timer)">Parar</button></div></article>'+plans[p].map((e,i)=>'<article><small>EXERCÍCIO '+(i+1)+'</small><h2>'+e[0]+'</h2><img class="exercise-art" alt="'+e[0]+' — início e final" src="'+exerciseImage(p,i)+'"><b>'+e[1]+' repetições</b><p>'+e[2]+'</p><label>Carga (kg) <input type="number" min="0" step="0.5" value="'+(l.loads[i]??'')+'" onchange="load(\''+p+'\','+i+',this.value)"></label><div>'+[1,2,3].map(r=>'<label><input type="checkbox" '+(l.checks[i+'-'+r]?'checked':'')+' onchange="toggle(\''+p+'\','+i+','+r+',this.checked)">Volta '+r+'</label>').join('')+'</div></article>').join('')}function count(n){clearInterval(timer);let end=Date.now()+n*1000;function tick(){let x=Math.max(0,Math.ceil((end-Date.now())/1000)),el=document.getElementById('clock');if(el)el.textContent=Math.floor(x/60)+':'+String(x%60).padStart(2,'0');if(!x)clearInterval(timer)}tick();timer=setInterval(tick,250)}const icons=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M2 10V14M5 6V18M19 6V18M22 10V14M5 12H19','M3 20V4M3 20H21M6 15L11 10L14 13L21 5','M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7M4 21A8 7 0 0 1 20 21']
+function workout(p){let l=log(p),n=Object.values(l.checks).filter(Boolean).length;const pct=Math.round(n/18*100)
+return `<article class="hero"><h2>Treino ${p}</h2><h3>${names[p]}</h3><p>6 exercícios · 18 séries</p>
+<div class="stats"><div class="ring" style="--pct:${pct}%"><b>${pct}%</b></div><span>${n} de 18<br>séries</span></div>
+<button onclick="document.getElementById('rest').scrollIntoView()">▶  ${n===18?'Revisar':n?'Continuar':'Iniciar'} treino</button></article>`+'<article id="rest"><b>Descanso</b><p id="clock">00:00</p><div class="row">'+[30,60,120,180].map(x=>'<button onclick="count('+x+')">'+x+' s</button>').join('')+'<button onclick="clearInterval(timer);document.getElementById(\'clock\').textContent=\'00:00\'">Parar</button></div></article>'+plans[p].map((e,i)=>'<article><small>EXERCÍCIO '+(i+1)+'</small><h2>'+e[0]+'</h2><img class="exercise-art" alt="'+e[0]+' — início e final" src="'+exerciseImage(p,i)+'"><b>'+e[1]+' repetições</b><p>'+e[2]+'</p><label>Carga (kg) <input type="number" min="0" step="0.5" value="'+(l.loads[i]??'')+'" onchange="load(\''+p+'\','+i+',this.value)"></label><div class="sets">'+[1,2,3].map(r=>'<label><input type="checkbox" '+(l.checks[i+'-'+r]?'checked':'')+' onchange="toggle(\''+p+'\','+i+','+r+',this.checked)">Volta '+r+'</label>').join('')+'</div></article>').join('')}function count(n){clearInterval(timer);let end=Date.now()+n*1000;function tick(){let x=Math.max(0,Math.ceil((end-Date.now())/1000)),el=document.getElementById('clock');if(el)el.textContent=Math.floor(x/60)+':'+String(x%60).padStart(2,'0');if(!x)clearInterval(timer)}tick();timer=setInterval(tick,250)}const icons=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M2 10V14M5 6V18M19 6V18M22 10V14M5 12H19','M3 20V4M3 20H21M6 15L11 10L14 13L21 5','M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7M4 21A8 7 0 0 1 20 21']
 document.querySelectorAll('nav button').forEach((b,i)=>b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[i]+'"/></svg>'))
 function week(){
  const d=new Date(date+'T12:00:00')
@@ -38,15 +82,28 @@ function week(){
   const counts=Object.keys(plans).map(k=>Object.values(s.logs[id+'-'+k]?.checks||{}).filter(Boolean).length)
   const done=Math.max(...counts)>=18
   if(plan)total++
-  if(done)finished++
-  const html=`<button data-day="${id}" onclick="date=this.dataset.day;render()" aria-pressed="${date===id}" class="${done?'done ':''}${date===id?'chosen':''}" aria-label="${label} ${id}, ${done?'concluído':plan?'treino '+plan:'descanso'}">${label}<b>${d.getDate()}</b><span>${done?'✓':counts.some(Boolean)?'◐':plan||'–'}</span></button>`
+  if(done&&plan)finished++
+  const html=`<button data-day="${id}" onclick="date=this.dataset.day;render()" aria-pressed="${date===id}" class="${done?'done ':''}${date===id?'chosen':''}" aria-label="${label} ${id}, ${done?'concluído':plan?'treino '+plan:'descanso'}">${label}<b>${d.getDate()}<span>${done?'✓':counts.some(Boolean)?'◐':''}</span></b></button>`
   d.setDate(d.getDate()+1)
   return html
  }).join('')
- return `<article><div class="summary"><strong>Sua semana</strong><small>${finished} ${finished===1?'dia concluído':'dias concluídos'}</small></div><div class="week">${days}</div>${total?'<progress style="margin-top:12px" aria-label="Meta semanal" max="'+total+'" value="'+Math.min(total,finished)+'"></progress>':''}</article>`
+ return `<article class="calendar"><h2>Sua semana</h2><div class="week">${days}</div><div class="summary"><strong>${finished} de ${total} treinos</strong><div>${Array.from({length:total},(_,i)=>'<i class="'+(i<finished?'on':'')+'"></i>').join('')}</div></div></article>`
+}
+function summaryToday(){
+ show('Hoje')
+ const p=scheduled()
+ alert(p?'Treino '+p+' · '+names[p]+'\n'+Object.values(log(p).checks).filter(Boolean).length+' de 18 séries concluídas.':'Hoje é dia de descanso.')
 }
 function render(){
  const hour=new Date().getHours()
  document.querySelector('h1').textContent=tab==='Hoje'?(hour<12?'Bom dia!':hour<18?'Boa tarde!':'Boa noite!'):tab
+ const title=document.querySelector('h1')
+ if(tab==='Hoje'&&s.nickname)title.textContent=title.textContent.slice(0,-1)+', '+s.nickname+'!'
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.textContent===tab?'page':'false'))
-let a=document.getElementById('app');if(tab==='Hoje'||tab==='Treinos'){let p=tab==='Hoje'?scheduled():selected;a.innerHTML=(tab==='Hoje'?week():'')+'<label>Data <input type="date" value="'+date+'" onchange="date=this.value||day();render()"></label>'+(tab==='Treinos'?'<div class="row">'+Object.keys(plans).map(k=>'<button onclick="selected=\''+k+'\';render()">'+k+'</button>').join('')+'</div>':'')+(p?workout(p):'<article><h2>Dia de descanso</h2><p>Recupere-se e mantenha-se ativo.</p></article>')}else if(tab==='Evolução'){a.innerHTML='<article><h2>Minhas medidas</h2><label>Peso kg <input id="w" type="number" step=".1"></label><label>Cintura cm <input id="c" type="number" step=".1"></label><button onclick="measure()">Registrar</button></article>'+s.measures.map(m=>'<article>'+m.date+' • '+m.w+' kg • '+m.c+' cm</article>').join('')+'<h2>Histórico</h2>'+Object.entries(s.logs).filter(([k,v])=>Object.values(v.checks).some(Boolean)).reverse().map(([k,v])=>'<article>'+k+' • '+Object.values(v.checks).filter(Boolean).length+'/18 séries</article>').join('')}else{a.innerHTML='<article><h2>Configurações</h2><label>Início do ciclo <input type="date" value="'+s.start+'" onchange="s.start=this.value;save()"></label><p>Dados salvos neste navegador. Faça backup regularmente.</p><button onclick="backup()">Exportar backup</button><p>Restaurar backup <input type="file" accept=".json" onchange="restore(this)"></p><p>No Android, abra no Chrome e escolha Adicionar à tela inicial.</p></article>'}}function measure(){let w=Number(document.getElementById('w').value),c=Number(document.getElementById('c').value);if(w<=0&&c<=0)return;s.measures.push({date:day(),w:w||'—',c:c||'—'});save();render()}function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='mmv-backup.json';a.click()}async function restore(el){try{let x=JSON.parse(await el.files[0].text());if(!x.logs||!Array.isArray(x.measures)||!/^\d{4}-\d{2}-\d{2}$/.test(x.start))throw 0;if(confirm('Substituir registros locais?')){s=x;save();render()}}catch{alert('Backup inválido')}}render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script></html>
+let a=document.getElementById('app');if(tab==='Hoje'||tab==='Treinos'){let p=tab==='Hoje'?scheduled():selected;a.innerHTML=(tab==='Hoje'?week():'')+'<label>Data <input type="date" value="'+date+'" onchange="date=this.value||day();render()"></label>'+(tab==='Treinos'?'<div class="row">'+Object.keys(plans).map(k=>'<button onclick="selected=\''+k+'\';render()">'+k+'</button>').join('')+'</div>':'')+(p?workout(p):'<article><h2>Dia de descanso</h2><p>Recupere-se e mantenha-se ativo.</p></article>')}else if(tab==='Evolução'){a.innerHTML='<article><h2>Minhas medidas</h2><label>Peso kg <input id="w" type="number" step=".1"></label><label>Cintura cm <input id="c" type="number" step=".1"></label><button onclick="measure()">Registrar</button></article>'+s.measures.map(m=>'<article>'+m.date+' • '+m.w+' kg • '+m.c+' cm</article>').join('')+'<h2>Histórico</h2>'+Object.entries(s.logs).filter(([k,v])=>Object.values(v.checks).some(Boolean)).reverse().map(([k,v])=>'<article>'+k+' • '+Object.values(v.checks).filter(Boolean).length+'/18 séries</article>').join('')}else{a.innerHTML='<article><h2>Configurações</h2><label>Seu nome <input id="nickname" maxlength="24" placeholder="Como quer ser chamado?" oninput="s.nickname=this.value.trim();save()"></label><br><label>Início do ciclo <input type="date" value="'+s.start+'" onchange="s.start=this.value;save()"></label><p>Dados salvos neste navegador. Faça backup regularmente.</p><button onclick="backup()">Exportar backup</button><p>Restaurar backup <input type="file" accept=".json" onchange="restore(this)"></p><p>No Android, abra no Chrome e escolha Adicionar à tela inicial.</p></article>' }
+const field=document.getElementById('nickname')
+if(field)field.value=s.nickname||''
+const picker=a.querySelector(':scope > label')
+if(tab==='Hoje'&&picker)a.querySelector('article:nth-of-type(2)').after(picker)
+if(tab==='Treinos')a.querySelectorAll(':scope > .row button').forEach(b=>b.classList.toggle('active',b.textContent===selected))
+}function measure(){let w=Number(document.getElementById('w').value),c=Number(document.getElementById('c').value);if(w<=0&&c<=0)return;s.measures.push({date:day(),w:w||'—',c:c||'—'});save();render()}function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='mmv-backup.json';a.click()}async function restore(el){try{let x=JSON.parse(await el.files[0].text());if(!x.logs||!Array.isArray(x.measures)||!/^\d{4}-\d{2}-\d{2}$/.test(x.start))throw 0;if(confirm('Substituir registros locais?')){s=x;save();render()}}catch{alert('Backup inválido')}}render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script></html>
