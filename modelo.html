@@ -1,0 +1,73 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agachamento goblet · Minha Melhor Versão</title>
+<style>*{box-sizing:border-box}body{background:#fcf8f1;color:#092e19;font:16px system-ui;margin:0}main{max-width:480px;margin:auto;padding:22px}small{font-weight:800;letter-spacing:1px}h1{font-size:28px;letter-spacing:-1px;margin:10px 0 16px}canvas,img{width:100%;border-radius:22px;background:#f0f2eb;display:block}button,select{border:0;background:#d7fc44;color:inherit;font:bold 16px system-ui;padding:14px;border-radius:14px;flex:1}select{background:#eee9dd}div{display:flex;gap:10px;margin:14px 0}a{color:inherit}summary{cursor:pointer;margin:20px 0}footer{margin-top:28px}</style>
+<main><small>MINHA MELHOR VERSÃO · TREINO C</small><h1>Agachamento goblet</h1><canvas width="480" height="480" aria-label="Demonstração 3D do agachamento goblet"></canvas><div><button id="play">Pausar</button><select id="speed" aria-label="Velocidade"><option value="1">Normal</option><option value=".5">Câmera lenta</option></select></div><small>15 REPETIÇÕES</small><p>Segure o halter junto ao peito.</p><details><summary>Comparar com a ilustração atual</summary><img loading="lazy" alt="Início e final" src="exercicios/C1.webp"></details><footer><a href="./">← Voltar ao aplicativo</a></footer></main>
+<script>
+const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl2',{antialias:true,alpha:false})
+if(!gl){canvas.outerHTML='<img src="exercicios/C1.webp" alt="Início e final">';document.querySelector('div').remove()}
+else{
+const prog=gl.createProgram()
+function shader(type,code){let s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,`#version 300 es
+in vec3 p;uniform mat3 m;uniform vec3 c;out vec3 n;
+void main(){vec3 v=c+m*p;n=transpose(inverse(m))*p;gl_Position=vec4(v.x*.78-v.z*.625,(v.y-.94)*.99-.14*(v.x*.625+v.z*.78),-(v.x*.625+v.z*.78+v.y*.14)*.4,1.);}`)
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec3 n;uniform vec3 color;out vec4 outColor;
+void main(){vec3 N=normalize(n);float d=dot(N,normalize(vec3(.8,1.,.23)));float rim=pow(1.-abs(dot(N,normalize(vec3(.625,.14,.78)))),3.);outColor=vec4(color*(.76+.36*d)+.055*rim+.085*pow(max(0.,dot(N,normalize(vec3(.9,.6,.65)))),18.),1.);}`)
+gl.linkProgram(prog);gl.useProgram(prog)
+const loc=k=>gl.getUniformLocation(prog,k),M=loc('m'),C=loc('c'),K=loc('color')
+let verts=[]
+function point(i,j){let a=i*Math.PI/18,b=j*Math.PI/14;return [Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a)]}
+for(let i=0;i<36;i++)for(let j=0;j<14;j++)verts.push(...point(i,j),...point(i+1,j),...point(i,j+1),...point(i+1,j),...point(i+1,j+1),...point(i,j+1))
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);let attr=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,3,gl.FLOAT,false,0,0)
+gl.enable(gl.DEPTH_TEST);gl.clearColor(.944,.955,.93,1)
+const skin=[.83,.55,.39],green=[.09,.35,.215],dark=[.13,.15,.16],hair=[.095,.075,.064],white=[.96,.96,.94]
+function ball([x,y,z],a,b,d,col,r=0){let u=Math.cos(r),v=Math.sin(r);gl.uniform3f(C,x,y,z);gl.uniform3fv(K,col);gl.uniformMatrix3fv(M,false,[a*u,-a*v,0,b*v,b*u,0,0,0,d]);gl.drawArrays(gl.TRIANGLES,0,verts.length/3)}
+function limb(a,b,r,col,extra=.035){let x=b[0]-a[0],y=b[1]-a[1];ball([(a[0]+b[0])/2,(a[1]+b[1])/2,a[2]],r,Math.hypot(x,y)/2+extra,r,col,Math.atan2(x,y))}
+function frame(t){
+gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+const q=(1-Math.cos(t*2*Math.PI))/2,k=.03+.51*q,f=.03+1.57*q,r=.04+.52*q
+let X=.445*(Math.sin(k)-Math.sin(f)),Y=.09+.445*(Math.cos(k)+Math.cos(f))
+function pos(h,a=0,z=0){return [X+h*Math.sin(r)+a*Math.cos(r),Y+h*Math.cos(r)-a*Math.sin(r),z]}
+ball([-.05,-.01,0],.58,.012,.47,[.78,.815,.77])
+for(let s of [-1,1]){
+let z=s*.205,A=[0,.095,z],B=[.445*Math.sin(k),.09+.445*Math.cos(k),z],H=[X,Y,z]
+ball([.054,.039,z],.158,.037,.072,[.76,.79,.77]);ball([.05,.062,z],.15,.051,.069,white);ball([-.012,.085,z],.075,.068,.067,white)
+limb(A,B,.066,skin,.061);ball(B,.078,.078,.075,skin);limb(B,H,.094,skin,.069)
+limb(H,[B[0]*.73+X*.27,B[1]*.73+Y*.27,z],.108,dark,.061)
+}
+ball(pos(.018),.162,.157,.31,dark,r)
+ball(pos(.287),.151,.348,.237,green,r)
+ball(pos(.46),.161,.178,.265,green,r)
+limb(pos(.52),pos(.68),.078,skin)
+let [x,y]=pos(.733,.029)
+ball([x,y,0],.112,.148,.105,skin,.14)
+ball([x+.038,y-.062,0],.083,.087,.09,hair)
+ball([x+.05,y-.038,0],.075,.077,.087,skin)
+ball([x-.015,y+.084,0],.12,.084,.114,hair)
+ball([x-.073,y+.03,0],.054,.091,.105,hair)
+ball([x+.116,y-.016,0],.026,.031,.024,skin,.35)
+for(let s of [-1,1]){
+ball([x-.014,y-.013,s*.101],.022,.034,.015,skin)
+ball([x+.096,y+.007,s*.052],.012,.009,.014,hair)
+ball([x+.093,y+.03,s*.054],.013,.009,.03,hair)
+}
+let [wx,wy]=pos(.49,.247)
+ball([wx,wy-.04,0],.026,.138,.026,dark)
+for(let i of [-1,1])ball([wx,wy-.04+i*.106,0],.109,.056,.109,dark)
+for(let s of [-1,1]){
+let S=pos(.5,0,.23*s),E=pos(.235,.165,.23*s),W=[wx,wy+.046,.096*s]
+limb(S,E,.077,skin);limb(S,pos(.37,.08,.23*s),.098,green,.08)
+ball(E,.065,.065,.065,skin)
+const [a,b,c]=W.map((v,i)=>v-E[i]),l=Math.hypot(a,b,c),m=Math.hypot(a,b),u=.061
+gl.uniform3fv(C,E.map((v,i)=>(v+W[i])/2));gl.uniform3fv(K,skin)
+gl.uniformMatrix3fv(M,false,[u*b/m,-u*a/m,0,a*.64,b*.64,c*.64,-u*a*c/m/l,-u*b*c/m/l,u*m/l]);gl.drawArrays(gl.TRIANGLES,0,verts.length/3)
+ball(W,.062,.065,.05,skin)
+}
+}
+let pending=0;let elapsed=0,last=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
+const btn=document.querySelector('button')
+function tick(now){if(!playing)return;if(last)elapsed+=Math.min(now-last,100)*Number(document.querySelector('select').value);last=now;frame(elapsed/3600);pending=requestAnimationFrame(tick)}
+function run(){cancelAnimationFrame(pending);btn.textContent=playing?'Pausar':'Reproduzir';last=0;if(playing)pending=requestAnimationFrame(tick)}
+btn.onclick=()=>{playing=!playing;run()};frame(0);run()
+}
+</script></html>
