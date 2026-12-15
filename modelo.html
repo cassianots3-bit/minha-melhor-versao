@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agachamento goblet · Minha Melhor Versão</title>
 <style>*{box-sizing:border-box}body{background:#fcf8f1;color:#092e19;font:16px system-ui;margin:0}main{max-width:480px;margin:auto;padding:22px}small{font-weight:800;letter-spacing:1px}h1{font-size:28px;letter-spacing:-1px;margin:10px 0 16px}canvas,img{width:100%;border-radius:22px;background:#f0f2eb;display:block}button,select{border:0;background:#d7fc44;color:inherit;font:bold 16px system-ui;padding:14px;border-radius:14px;flex:1}select{background:#eee9dd}div{display:flex;gap:10px;margin:14px 0}a{color:inherit}summary{cursor:pointer;margin:20px 0}footer{margin-top:28px}</style>
-<main><small>MINHA MELHOR VERSÃO · TREINO C</small><h1>Agachamento goblet</h1><canvas width="480" height="480" aria-label="Demonstração 3D do agachamento goblet"></canvas><div><button id="play">Pausar</button><select id="speed" aria-label="Velocidade"><option value="1">Normal</option><option value=".5">Câmera lenta</option></select></div><small>15 REPETIÇÕES</small><p>Segure o halter junto ao peito.</p><details><summary>Comparar com a ilustração atual</summary><img loading="lazy" alt="Início e final" src="exercicios/C1.webp"></details><footer><a href="./">← Voltar ao aplicativo</a></footer></main>
+<main><small>MINHA MELHOR VERSÃO · TREINO C</small><h1>Agachamento goblet</h1><canvas width="720" height="720" aria-label="Demonstração 3D do agachamento goblet"></canvas><div><button id="play">Pausar</button><select id="speed" aria-label="Velocidade"><option value="1">Normal</option><option value=".5">Câmera lenta</option></select></div><small>15 REPETIÇÕES</small><p>Segure o halter junto ao peito.</p><details><summary>Comparar com a ilustração atual</summary><img loading="lazy" alt="Início e final" src="exercicios/C1.webp"></details><footer><a href="./">← Voltar ao aplicativo</a></footer></main>
 <script>
 const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl2',{antialias:true,alpha:false})
 if(!gl){canvas.outerHTML='<img src="exercicios/C1.webp" alt="Início e final">';document.querySelector('div').remove()}
@@ -8,11 +8,11 @@ else{
 const prog=gl.createProgram()
 function shader(type,code){let s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
 shader(gl.VERTEX_SHADER,`#version 300 es
-in vec3 p;uniform mat3 m;uniform vec3 c;out vec3 n;
-void main(){vec3 v=c+m*p;n=transpose(inverse(m))*p;gl_Position=vec4(v.x*.78-v.z*.625,(v.y-.94)*.99-.14*(v.x*.625+v.z*.78),-(v.x*.625+v.z*.78+v.y*.14)*.4,1.);}`)
+in vec3 p;in vec3 normal;uniform mat3 m;uniform vec3 c;out vec3 n;
+void main(){vec3 v=c+m*p;n=transpose(inverse(m))*normal;gl_Position=vec4(v.x*.91-v.z*.415,(v.y-.94)*.99-.105*(v.x*.415+v.z*.91),-(v.x*.415+v.z*.91+v.y*.14)*.4,1.);}`)
 shader(gl.FRAGMENT_SHADER,`#version 300 es
 precision highp float;in vec3 n;uniform vec3 color;out vec4 outColor;
-void main(){vec3 N=normalize(n);float d=dot(N,normalize(vec3(.8,1.,.23)));float rim=pow(1.-abs(dot(N,normalize(vec3(.625,.14,.78)))),3.);outColor=vec4(color*(.76+.36*d)+.055*rim+.085*pow(max(0.,dot(N,normalize(vec3(.9,.6,.65)))),18.),1.);}`)
+void main(){vec3 N=normalize(n);float d=dot(N,normalize(vec3(.8,1.,.23)));float rim=pow(1.-abs(dot(N,normalize(vec3(.415,.105,.91)))),3.);outColor=vec4(color*(.77+.39*d)+.055*rim+.085*pow(max(0.,dot(N,normalize(vec3(.9,.6,.65)))),18.),1.);}`)
 gl.linkProgram(prog);gl.useProgram(prog)
 const loc=k=>gl.getUniformLocation(prog,k),M=loc('m'),C=loc('c'),K=loc('color')
 let verts=[]
@@ -20,53 +20,89 @@ function point(i,j){let a=i*Math.PI/18,b=j*Math.PI/14;return [Math.sin(b)*Math.c
 for(let i=0;i<36;i++)for(let j=0;j<14;j++)verts.push(...point(i,j),...point(i+1,j),...point(i,j+1),...point(i+1,j),...point(i+1,j+1),...point(i,j+1))
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);let attr=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,3,gl.FLOAT,false,0,0)
 gl.enable(gl.DEPTH_TEST);gl.clearColor(.944,.955,.93,1)
-const skin=[.83,.55,.39],green=[.09,.35,.215],dark=[.13,.15,.16],hair=[.095,.075,.064],white=[.96,.96,.94]
-function ball([x,y,z],a,b,d,col,r=0){let u=Math.cos(r),v=Math.sin(r);gl.uniform3f(C,x,y,z);gl.uniform3fv(K,col);gl.uniformMatrix3fv(M,false,[a*u,-a*v,0,b*v,b*u,0,0,0,d]);gl.drawArrays(gl.TRIANGLES,0,verts.length/3)}
+const skin=[.84,.572,.405],green=[.075,.29,.193],dark=[.13,.15,.16],hair=[.095,.075,.064],white=[.96,.96,.94]
+function ball([x,y,z],a,b,d,col,r=0){let u=Math.cos(r),v=Math.sin(r);gl.bindBuffer(gl.ARRAY_BUFFER,sphere);gl.vertexAttribPointer(attr,3,gl.FLOAT,false,0,0);gl.vertexAttribPointer(normal,3,gl.FLOAT,false,0,0);gl.uniform3f(C,x,y,z);gl.uniform3fv(K,col);gl.uniformMatrix3fv(M,false,[a*u,-a*v,0,b*v,b*u,0,0,0,d]);gl.drawArrays(gl.TRIANGLES,0,verts.length/3)}
 function limb(a,b,r,col,extra=.035){let x=b[0]-a[0],y=b[1]-a[1];ball([(a[0]+b[0])/2,(a[1]+b[1])/2,a[2]],r,Math.hypot(x,y)/2+extra,r,col,Math.atan2(x,y))}
+const meshes=new Map(),sphere=gl.getParameter(gl.ARRAY_BUFFER_BINDING),normal=gl.getAttribLocation(prog,'normal')
+gl.enableVertexAttribArray(normal)
+function shape(A,B,rows,col,sides=28){
+ const id=JSON.stringify(rows)+sides
+ if(!meshes.has(id)){
+ let buf=gl.createBuffer(),data=[]
+ for(let j=0;j<rows.length-1;j++)for(let i=0;i<=sides;i++)for(let k of [j,j+1]){
+ const [y,x,z=x,offset=0]=rows[k],a=2*Math.PI*i/sides,c=Math.cos(a),s=Math.sin(a),lo=rows[Math.max(0,k-1)],hi=rows[Math.min(rows.length-1,k+1)]
+ const slope=((hi[1]-lo[1])*c*c+((hi[2]??hi[1])-(lo[2]??lo[1]))*s*s+((hi[3]||0)-(lo[3]||0))*c)/(hi[0]-lo[0])
+ data.push(offset+x*c,y,z*s,c,-slope,s*x/z)
+ }
+ gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);meshes.set(id,[buf,data.length/6])
+ }
+ const [buf,count]=meshes.get(id),[a,b,c]=B.map((v,i)=>v-A[i]),l=Math.hypot(a,b,c),m=Math.hypot(a,b)
+ gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.vertexAttribPointer(attr,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(normal,3,gl.FLOAT,false,24,12)
+ gl.uniform3fv(C,A);gl.uniform3fv(K,col);gl.uniformMatrix3fv(M,false,[b/m,-a/m,0,a,b,c,-a*c/m/l,-b*c/m/l,m/l]);gl.drawArrays(gl.TRIANGLE_STRIP,0,count)
+}
 function frame(t){
 gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-const q=(1-Math.cos(t*2*Math.PI))/2,k=.03+.51*q,f=.03+1.57*q,r=.04+.52*q
+const q=(1-Math.cos(t*2*Math.PI))/2,k=.03+.51*q,f=.03+1.57*q,r=.04+.417*q
 let X=.445*(Math.sin(k)-Math.sin(f)),Y=.09+.445*(Math.cos(k)+Math.cos(f))
 function pos(h,a=0,z=0){return [X+h*Math.sin(r)+a*Math.cos(r),Y+h*Math.cos(r)-a*Math.sin(r),z]}
-ball([-.05,-.01,0],.58,.012,.47,[.78,.815,.77])
+const ink=[.073,.098,.107],trim=[.52,.74,.3],sole=[.68,.72,.7]
+ball([0,.001,0],.48,.004,.39,[.76,.78,.75])
 for(let s of [-1,1]){
-let z=s*.205,A=[0,.095,z],B=[.445*Math.sin(k),.09+.445*Math.cos(k),z],H=[X,Y,z]
-ball([.054,.039,z],.158,.037,.072,[.76,.79,.77]);ball([.05,.062,z],.15,.051,.069,white);ball([-.012,.085,z],.075,.068,.067,white)
-limb(A,B,.066,skin,.061);ball(B,.078,.078,.075,skin);limb(B,H,.094,skin,.069)
-limb(H,[B[0]*.73+X*.27,B[1]*.73+Y*.27,z],.108,dark,.061)
+ let z=s*.187,A=[0,.094,z],B=[.445*Math.sin(k),.09+.445*Math.cos(k),z],H=[X,Y,z]
+ ball([.046,.022,z],.155,.023,.073,sole)
+ ball([.05,.043,z],.156,.033,.074,white)
+ ball([.009,.071,z],.115,.052,.067,white,.22)
+ for(let j=0;j<4;j++)ball([.046+j*.015,.119-j*.007,z],.006,.005,.045,sole)
+ ball([.025,.07,z+s*.062],.049,.008,.005,green,-.45)
+ shape(A,B,[[0,.043],[.17,.038],[.35,.047],[.56,.069],[.67,.071],[.83,.059],[.96,.063],[1,.063],[1.08,.05]],skin)
+ shape(A,B,[[-.03,.05],[.17,.044],[.18,.044]],white)
+ shape(A,B,[[.125,.045],[.142,.045]],green)
+ ball(B,.064,.078,.065,skin)
+ shape(B,H,[[0,.061],[.12,.068],[.27,.085],[.5,.099],[.84,.108],[1,.095]],skin)
+ shape(B,H,[[.33,.088],[.335,.107],[.4,.109],[.68,.115],[.91,.121],[1,.117],[1.13,.086],[1.22,.01]],dark)
+ shape(B,H,[[.355,.109],[.38,.11]],ink)
 }
-ball(pos(.018),.162,.157,.31,dark,r)
-ball(pos(.287),.151,.348,.237,green,r)
-ball(pos(.46),.161,.178,.265,green,r)
-limb(pos(.52),pos(.68),.078,skin)
-let [x,y]=pos(.733,.029)
-ball([x,y,0],.112,.148,.105,skin,.14)
-ball([x+.038,y-.062,0],.083,.087,.09,hair)
-ball([x+.05,y-.038,0],.075,.077,.087,skin)
-ball([x-.015,y+.084,0],.12,.084,.114,hair)
-ball([x-.073,y+.03,0],.054,.091,.105,hair)
-ball([x+.116,y-.016,0],.026,.031,.024,skin,.35)
+shape(pos(-.115),pos(.125),[[0,.055,.17],[.15,.125,.22],[.39,.162,.255],[.8,.15,.231],[1,.139,.2]],dark)
+shape(pos(.015),pos(.605),[[0,.163,.251],[.04,.166,.248],[.18,.154,.214],[.26,.142,.192],[.37,.132,.187],[.54,.146,.213],[.71,.165,.247],[.8,.157,.259],[.89,.126,.235],[.96,.097,.144],[1,.082,.093]],green)
+shape(pos(.57),pos(.716),[[0,.096],[.36,.076],[1,.07]],skin)
+shape(pos(.585),pos(.612),[[0,.096,.123],[1,.083,.096]],ink)
+let [x,y]=pos(.726,.032)
+function face(a,b,z=0){return [x+a,y+b,z]}
+shape(face(0,-.12),face(0,.113),[[0,.035,.049,.05],[.13,.073,.081,.022],[.34,.094,.091,.01],[.55,.102,.096],[.75,.101,.091],[1,.06,.067]],skin)
+shape(face(0,-.131),face(0,-.031),[[0,.03,.046,.052],[.16,.064,.072,.033],[.46,.084,.088,.012],[.78,.09,.093,.002],[1,.078,.092,-.008]],hair)
+ball(face(.09,-.066),.017,.019,.042,skin)
+ball(face(.106,-.068),.004,.0025,.021,hair)
+ball(face(.104,-.023),.019,.032,.018,skin,-.25)
+shape(face(0,.02),face(0,.14),[[0,.093,.098,-.022],[.38,.116,.101,-.011],[.69,.113,.102],[.88,.086,.086,.011],[1,.015,.038,.032]],hair)
 for(let s of [-1,1]){
-ball([x-.014,y-.013,s*.101],.022,.034,.015,skin)
-ball([x+.096,y+.007,s*.052],.012,.009,.014,hair)
-ball([x+.093,y+.03,s*.054],.013,.009,.03,hair)
+ ball(face(-.019,-.009,s*.095),.019,.031,.013,skin)
+ ball(face(.089,.002,s*.043),.008,.005,.014,white)
+ ball(face(.096,.002,s*.043),.006,.006,.007,hair)
+ ball(face(.087,.018,s*.045),.012,.005,.025,hair)
+ ball(face(-.041,.032,s*.084),.034,.048,.011,hair)
 }
-let [wx,wy]=pos(.49,.247)
-ball([wx,wy-.04,0],.026,.138,.026,dark)
-for(let i of [-1,1])ball([wx,wy-.04+i*.106,0],.109,.056,.109,dark)
+let [wx,wy]=pos(.526,.251)
+ball([wx,wy-.04,0],.022,.15,.022,sole)
+for(let i of [-1,1]){
+ let h=wy-.04+i*.11
+ shape([wx,h-.05,0],[wx,h+.05,0],[[0,.001],[.015,.086],[.1,.103],[.89,.103],[.98,.086],[1,.001]],ink,8)
+ shape([wx,h-.005,0],[wx,h+.005,0],[[0,.104],[1,.104]],dark,8)
+}
 for(let s of [-1,1]){
-let S=pos(.5,0,.23*s),E=pos(.235,.165,.23*s),W=[wx,wy+.046,.096*s]
-limb(S,E,.077,skin);limb(S,pos(.37,.08,.23*s),.098,green,.08)
-ball(E,.065,.065,.065,skin)
-const [a,b,c]=W.map((v,i)=>v-E[i]),l=Math.hypot(a,b,c),m=Math.hypot(a,b),u=.061
-gl.uniform3fv(C,E.map((v,i)=>(v+W[i])/2));gl.uniform3fv(K,skin)
-gl.uniformMatrix3fv(M,false,[u*b/m,-u*a/m,0,a*.64,b*.64,c*.64,-u*a*c/m/l,-u*b*c/m/l,u*m/l]);gl.drawArrays(gl.TRIANGLES,0,verts.length/3)
-ball(W,.062,.065,.05,skin)
+let S=pos(.495,0,.23*s),E=pos(.272,.175,.164*s),W=[wx,wy+.04,.092*s]
+shape(S,E,[[0,.068],[.39,.077],[.59,.078],[.8,.063],[.96,.052],[1,.05]],skin)
+shape(S,E,[[-.26,.013],[-.24,.042],[-.2,.062],[-.15,.08],[-.066,.091],[.13,.095],[.32,.091],[.52,.085],[.54,.081]],green)
+shape(S,E,[[.48,.087],[.51,.087]],ink)
+ball(E,.052,.053,.053,skin)
+shape(E,W,[[0,.049],[.2,.062],[.35,.061],[.54,.052],[.83,.038],[1,.036]],skin)
+ball(W,.05,.051,.035,skin)
+for(let j=0;j<4;j++)ball([wx+.043-j*.021,wy+.058,.101*s],.013,.032,.014,skin,.17)
+ball([wx-.042,wy+.042,.095*s],.021,.04,.02,skin,.53)
 }
 }
 let pending=0;let elapsed=0,last=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
 const btn=document.querySelector('button')
-function tick(now){if(!playing)return;if(last)elapsed+=Math.min(now-last,100)*Number(document.querySelector('select').value);last=now;frame(elapsed/3600);pending=requestAnimationFrame(tick)}
+function tick(now){if(!playing)return;if(last)elapsed+=Math.min(now-last,100)*Number(document.querySelector('select').value);last=now;frame(elapsed/4100);pending=requestAnimationFrame(tick)}
 function run(){cancelAnimationFrame(pending);btn.textContent=playing?'Pausar':'Reproduzir';last=0;if(playing)pending=requestAnimationFrame(tick)}
 btn.onclick=()=>{playing=!playing;run()};frame(0);run()
 }
